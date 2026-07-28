@@ -37,3 +37,6 @@ forge*changelog.txt
 /.vscode
 /curseforge
 /page
+
+.*
+runs/
