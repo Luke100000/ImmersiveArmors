@@ -1,3 +1,7 @@
+# 1.7.7
+
+* Maybe fixed issues with first person model
+
 # 1.7.6
 
 * Fixed NeoForge loading
