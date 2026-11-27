@@ -1,3 +1,7 @@
+# 1.8.3
+
+* Maybe fixed issues with first person model
+
 # 1.8.2
 
 * Fixed armor rendering
