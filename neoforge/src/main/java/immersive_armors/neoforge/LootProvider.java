@@ -7,6 +7,7 @@ import immersive_armors.Items;
 import immersive_armors.Main;
 import immersive_armors.config.Config;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
@@ -27,6 +28,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
@@ -50,7 +52,7 @@ public class LootProvider {
         @SubscribeEvent
         public static void runData(GatherDataEvent.Server event) {
             if (Config.getInstance().lootChance > 0) {
-                event.addProvider(new DataProvider(event.getGenerator().getPackOutput(), event.getLookupProvider(), Main.MOD_ID));
+                event.addProvider(new DataProvider(event.getGenerator().getPackOutput(), event.getReloadableLookupProvider(), Main.MOD_ID));
             }
         }
     }
@@ -63,10 +65,9 @@ public class LootProvider {
         @Override
         protected void start() {
             for (String s : Items.lootLookup.keySet()) {
-                add("armor_modifier_serializer_" + s, new ImmersiveArmorsLootModifier
-                        (new LootItemCondition[]{
-                                LootTableIdCondition.builder(Identifier.parse(s)).build()
-                        }, IGlobalLootModifier.DEFAULT_PRIORITY));
+                add("armor_modifier_serializer_" + s, new ImmersiveArmorsLootModifier(
+                        Optional.of(Holder.direct(LootTableIdCondition.builder(Identifier.parse(s)).build())),
+                        IGlobalLootModifier.DEFAULT_PRIORITY));
             }
         }
     }
@@ -75,8 +76,8 @@ public class LootProvider {
     private static class ImmersiveArmorsLootModifier extends LootModifier {
         public static final Supplier<MapCodec<ImmersiveArmorsLootModifier>> CODEC = Suppliers.memoize(() -> RecordCodecBuilder.mapCodec(inst -> codecStart(inst).apply(inst, ImmersiveArmorsLootModifier::new)));
 
-        public ImmersiveArmorsLootModifier(final LootItemCondition[] conditionsIn, int priority) {
-            super(conditionsIn, priority);
+        public ImmersiveArmorsLootModifier(final Optional<Holder<LootItemCondition>> condition, int priority) {
+            super(condition, priority);
         }
 
         @Override

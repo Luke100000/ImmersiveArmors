@@ -48,9 +48,9 @@ public class GearPiece<M extends GearModel> extends Piece {
         DecoModel.getModelPart(armorModel, model.getAttachTo()).translateAndRotate(matrices);
         matrices.translate(x, y, z);
         if (rotation != null) {
-            matrices.mulPose(rotation);
+            matrices.rotate(rotation);
         }
-        matrices.mulPose(Axis.ZP.rotationDegrees((renderState.ageInTicks + tickDelta) * speed * 180.0f / (float)Math.PI / 20.0f));
+        matrices.rotate(Axis.ZP.rotationDegrees((renderState.ageInTicks + tickDelta) * speed * 180.0f / (float)Math.PI / 20.0f));
         order = renderGeometry(matrices, submitNodeCollector, RenderTypes.armorCutoutNoCull(getTexture((ExtendedArmorItem) itemStack.getItem())), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, model.parts(), order);
         matrices.popPose();
         return order;

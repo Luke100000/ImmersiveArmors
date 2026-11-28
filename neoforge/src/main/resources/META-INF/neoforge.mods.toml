@@ -15,7 +15,7 @@ authors = "Luke100000"
 description = '''
     A lot of unique and vanilla-faithful armor sets.
     '''
-logoFile = "icon.png"
+iconFile = "icon.png"
 itemIcon = "immersive_armors:divine_chestplate"
 
 [[dependencies.immersive_armors]]

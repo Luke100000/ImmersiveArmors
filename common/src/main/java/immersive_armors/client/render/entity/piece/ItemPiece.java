@@ -54,19 +54,19 @@ public class ItemPiece extends Piece {
         matrices.translate(x, y, z);
         matrices.scale(size, -size, -size);
         if (rotation != null) {
-            matrices.mulPose(rotation);
+            matrices.rotate(rotation);
         }
 
         LivingEntity entity = ((ImmersiveArmorRenderState) renderState).immersiveArmors$getEntity();
         ItemStack decorationStack = stack();
+        ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
+        Minecraft client = Minecraft.getInstance();
         if (entity != null) {
-            Minecraft.getInstance().gameRenderer.itemInHandRenderer.renderItem(entity, decorationStack, ItemDisplayContext.GROUND, matrices, submitNodeCollector, light);
+            client.getItemModelResolver().updateForLiving(itemStackRenderState, decorationStack, ItemDisplayContext.GROUND, entity);
         } else {
-            ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
-            Minecraft client = Minecraft.getInstance();
             client.getItemModelResolver().updateForTopItem(itemStackRenderState, decorationStack, ItemDisplayContext.GROUND, client.level, null, ItemDisplayContext.GROUND.ordinal());
-            itemStackRenderState.submit(matrices, submitNodeCollector, light, OverlayTexture.NO_OVERLAY, 0);
         }
+        itemStackRenderState.submit(matrices, submitNodeCollector, light, OverlayTexture.NO_OVERLAY, 0);
 
         matrices.popPose();
         return order + 1;

@@ -8,16 +8,15 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.client.resources.palette.PalettedTextureManager;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.data.AtlasIds;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
@@ -73,10 +72,10 @@ public abstract class LayerPiece extends Piece {
 
     protected int renderTrim(PoseStack matrices, SubmitNodeCollector submitNodeCollector, int light, ArmorTrim trim, Iterable<ModelPart> parts, ExtendedArmorItem armorItem, EquipmentSlot armorSlot, int order) {
         EquipmentClientInfo.LayerType layerType = armorSlot == EquipmentSlot.LEGS ? EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS : EquipmentClientInfo.LayerType.HUMANOID;
-        TextureAtlas armorTrimsAtlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.ARMOR_TRIMS);
-        TextureAtlasSprite sprite = armorTrimsAtlas.getSprite(trim.layerAssetId(layerType.trimAssetPrefix(), armorItem.getExtendedMaterial().getMaterial().assetId()));
-        RenderType renderType = Sheets.armorTrimsSheet(trim.pattern().value().decal());
-        return renderGeometry(matrices, submitNodeCollector, renderType, light, OverlayTexture.NO_OVERLAY, -1, parts, order, sprite);
+        Identifier baseTexture = trim.pattern().value().assetId().withPath(path -> layerType.trimAssetPrefix() + "/" + path);
+        PalettedTextureManager.Handle texture = Minecraft.getInstance().getPalettedTextureManager().getOrPrepare(baseTexture, trim.material().value().paletteId());
+        RenderType renderType = RenderTypes.armorTrim(texture.textureLocation(), trim.pattern().value().decal());
+        return renderGeometry(matrices, submitNodeCollector, renderType, light, OverlayTexture.NO_OVERLAY, -1, parts, order, texture);
     }
 
     private static void copyHumanoid(HumanoidModel source, HumanoidModel target) {

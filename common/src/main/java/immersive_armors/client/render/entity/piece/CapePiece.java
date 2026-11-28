@@ -67,9 +67,9 @@ public class CapePiece<M extends CapeModel<?>> extends Piece {
                 matrices.translate(0.0, 0.25, 0.0);
             }
 
-            matrices.mulPose(Axis.XP.rotationDegrees((float)(6.0F + r / 2.0F + q)));
-            matrices.mulPose(Axis.ZP.rotationDegrees((float)(s / 2.0F)));
-            matrices.mulPose(Axis.YP.rotationDegrees((float)(180.0F - s / 2.0F)));
+            matrices.rotate(Axis.XP.rotationDegrees((float)(6.0F + r / 2.0F + q)));
+            matrices.rotate(Axis.ZP.rotationDegrees((float)(s / 2.0F)));
+            matrices.rotate(Axis.YP.rotationDegrees((float)(180.0F - s / 2.0F)));
 
             if (armor instanceof DyeableExtendedArmorItem dyeableArmorItem) {
                 int c = dyeableArmorItem.getColor(itemStack);

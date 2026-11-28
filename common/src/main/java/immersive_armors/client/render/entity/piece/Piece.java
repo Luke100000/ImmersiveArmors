@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.texture.UvMapping;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -54,7 +54,7 @@ public abstract class Piece {
 
         order = renderGeometry(matrices, submitNodeCollector, renderLayer, light, LivingEntityRenderer.getOverlayCoords(renderState, 0.0F), color, parts, order);
         if (hasGlint() || itemStack.hasFoil() && Config.getInstance().enableEnchantmentGlint) {
-            order = renderGeometry(matrices, submitNodeCollector, RenderTypes.armorEntityGlint(), light, LivingEntityRenderer.getOverlayCoords(renderState, 0.0F), color, parts, order);
+            order = renderGeometry(matrices, submitNodeCollector, RenderTypes.trimmedArmorGlint(), light, LivingEntityRenderer.getOverlayCoords(renderState, 0.0F), color, parts, order);
         }
         return order;
     }
@@ -63,11 +63,11 @@ public abstract class Piece {
         return renderGeometry(matrices, submitNodeCollector, renderType, light, overlay, color, parts, order, null);
     }
 
-    protected int renderGeometry(PoseStack matrices, SubmitNodeCollector submitNodeCollector, RenderType renderType, int light, int overlay, int color, Iterable<ModelPart> parts, int order, TextureAtlasSprite sprite) {
+    protected int renderGeometry(PoseStack matrices, SubmitNodeCollector submitNodeCollector, RenderType renderType, int light, int overlay, int color, Iterable<ModelPart> parts, int order, UvMapping uvMapping) {
         List<CubeRender> cubes = collectCubes(matrices, parts);
         if (!cubes.isEmpty()) {
             submitNodeCollector.order(order++).submitCustomGeometry(new PoseStack(), renderType, (pose, vertexConsumer) -> {
-                VertexConsumer buffer = sprite == null ? vertexConsumer : sprite.wrap(vertexConsumer);
+                VertexConsumer buffer = uvMapping == null ? vertexConsumer : uvMapping.wrap(vertexConsumer);
                 cubes.forEach(cube -> cube.cube().compile(cube.pose(), buffer, light, overlay, color));
             });
         }

@@ -16,7 +16,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
-import net.minecraft.world.level.storage.loot.providers.number.BinomialDistributionGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -48,7 +48,7 @@ public final class CommonFabric implements ModInitializer {
             if (Items.lootLookup.containsKey(key.toString())) {
                 for (Map.Entry<Supplier<Item>, Float> entry : Items.lootLookup.get(key.toString()).entrySet()) {
                     tableBuilder.withPool(LootPool.lootPool()
-                            .setRolls(BinomialDistributionGenerator.binomial(1, entry.getValue() * Config.getInstance().lootChance))
+                            .setRolls(ContextIntProviders.binomial(1, entry.getValue() * Config.getInstance().lootChance))
                             .add(LootItem.lootTableItem(entry.getKey().get()))
                     );
                 }
